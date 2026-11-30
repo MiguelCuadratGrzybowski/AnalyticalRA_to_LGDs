@@ -1,5 +1,6 @@
 from scipy.stats import binned_statistic_2d
 from scipy.signal import csd, welch, coherence, sosfiltfilt, butter
+from scipy.ndimage import uniform_filter1d
 import numpy as np
 
 # orbit
@@ -150,18 +151,123 @@ def kappa_eff(k, kfun, rho, h, R=6371e3, Lmax=60):
     w = weight(l, k, rho, h, R=R)
     return np.sum(kfun(l, k, alpha) * w) / np.sum(w)
 
+# changed code from
+# https://github.com/gabri-aero/gfeat/blob/main/pydocs/notebooks/single-pair/grace-resonant.ipynb
+# courtesy of:
+# Gabriel Valles-Valverde, Ernst J.O. Schrama, João Teixeira da Encarnação,
+# Analytical gravity field error analysis of multiple pair constellations,
+# Advances in Space Research,
+# Volume 78, Issue 9,
+# 2026,
+# https://doi.org/10.1016/j.asr.2026.08.045.
+
+# ============================================================
+# Define error spectra
+# ============================================================
+mwi = lambda f: (
+    2.62
+    * np.sqrt(1 + (0.003 / f) ** 2)
+    * 1e-6
+)
+# KBR (range)
+def kbr_grace(f, L=220):
+    f_mHz = f*1e3
+    return 1e-6 * np.sqrt((L/200)**2 + (1.8/f_mHz)**4)  # [m / √Hz]
+
+
+def acc_grace(f):
+    return (
+    1e-10
+    * np.sqrt(
+        1
+        + (f / 0.5) ** 4
+        + (0.005 / f)
+    ))
+
+# ============================================================
+# Accelerometer -> range transfer function
+# ============================================================
+def range_acc_from_acc_func(f, n):
+    w = 2 * np.pi * f
+    Z_for_range = (
+        2 * (
+    np.abs(
+        2 * n / (w * (n**2 - w**2))
+    )
+    +
+    np.abs(
+        (3 * n**2 + w**2)
+        / (w**2 * (n**2 - w**2))
+    )
+    ))
+    return Z_for_range * -w**2 * acc_grace(f)
+
+def kaula_lgd_psd(f, h=450e3, rho=220e3, A=1e-5, lmin=2, Lmax=60, target_rms=None,
+                  GM=3.986004415e14, R=6378136.3):
+    """Quick Kaula-rule model of the one-sided LGD PSD [(m/s^2)^2/Hz] along a near-polar circular orbit.
+
+    Per degree l: coefficient rms sigma_l = A / l^2 -> degree variance c_l = (2l+1) sigma_l^2.
+    Along the orbit, degree l puts its power on k = -l..l (CPR, l-k even) with share d^l_{k0}(pi/2)^2,
+    asymptotically 2 / (pi sqrt(l^2 - k^2)) per line, i.e. density 1/(pi sqrt(l^2-k^2)) per unit k.
+    LGD line transfer (circular orbit, chord LOS):
+        T_lk = (GM/a^2)(R/a)^l 2[(l+1) sin(du/2) cos(k du/2) + k cos(du/2) sin(k du/2)].
+    f ~ |k| f_orb (m*thetadot shifts ignored), +-k folded onto f > 0 (factor 2).
+    target_rms : rescale so the integrated PSD gives this LGD rms [m/s^2] (A's absolute value is then irrelevant;
+                 useful because Kaula's 1e-5 is a static-field amplitude, not a time-variable one).
+    """
+    f = np.asarray(f, float)
+    a = R + h
+    n = np.sqrt(GM / a ** 3)
+    f_orb = n / (2 * np.pi)
+    du = rho / a
+    k = f / f_orb                                                   # continuous CPR
+    S = np.zeros_like(f)
+    for l in range(lmin, Lmax + 1):
+        inside = np.abs(k) < l
+        if not inside.any():
+            continue
+        kk = k[inside]
+        c_l = (2 * l + 1) * (A / l ** 2) ** 2
+        dens = 1.0 / (np.pi * np.sqrt(l ** 2 - kk ** 2 + l))       # +l regularises the k -> l edge
+        T = (GM / a ** 2) * (R / a) ** l * 2 * ((l + 1) * np.sin(du / 2) * np.cos(kk * du / 2)
+                                                + kk * np.cos(du / 2) * np.sin(kk * du / 2))
+        S[inside] += 2.0 * c_l * T ** 2 * dens / f_orb             # x2: fold +-k; per Hz
+    S[f <= 0] = 0.0
+    if target_rms is not None:
+        df = np.gradient(f)
+        S *= target_rms ** 2 / np.sum(S * df)
+    return S
 
 # =============================================================================
-# CW closure
+# CW closure (+ optional Wiener weighting)
 # =============================================================================
 def lgd_closure_spectrum(res_rho_ddot, dt, n, kappa="spherical", hilbert_sign=+1,
-                         h=450e3, rho=220e3, Lmax=60):
-    """rFFT spectrum of the closure-based residual LGD, its freqs and Z(omega)."""
+                         h=450e3, rho=220e3, Lmax=60,
+                         noise_kbr=None, noise_acc=None,
+                         signal_psd=None,  signal_psd_lgd=None, smooth_bins=31, gain_floor=0.0, min_samples=2048):
+    """rFFT spectrum of the closure-based residual LGD, its freqs and the applied operator.
+
+    Closure:  LGD(w) = Z(w) * Rdd(w),  Z = (w^2 - n^2) / (w^2 - 2 n kappa w + 3 n^2)
+
+    Optional Wiener weighting (if noise_kbr and/or noise_acc are given):
+        LGD_hat(w) = Z(w) * W(w) * Rdd(w),   W = S_ss / (S_ss + P_ee)
+    noise_kbr, noise_acc : callables f[Hz] -> one-sided ASD of the noise AS IT APPEARS IN THE
+                           RESIDUAL RANGE ACCELERATION [m/s^2/sqrt(Hz)]
+                           (KBR: (2 pi f)^2 * sigma_range; ACC: differential, already propagated if needed)
+    signal_psd : callable f[Hz] -> one-sided signal PSD of rho_ddot [(m/s^2)^2/Hz].
+                 None -> estimated from the data by spectral subtraction, S_ss = max(S_xx - P_ee, 0),
+                 with S_xx the periodogram smoothed over `smooth_bins` bins.
+    gain_floor : lower bound on W (0 = pure Wiener).
+
+    Returns: LGD spectrum, freqs [Hz], applied operator Z*W (= Z when no noise is given).
+    """
     N = len(res_rho_ddot)
     freqs = np.fft.rfftfreq(N, dt)
     omega = 2.0 * np.pi * freqs
     Rdd = np.fft.rfft(res_rho_ddot)
 
+
+    # ---- closure operator Z(omega) ------------------------------------------------
     if kappa == "spherical":
         n_const = n if np.isscalar(n) else np.median(n)
         k = omega / n_const
@@ -174,6 +280,40 @@ def lgd_closure_spectrum(res_rho_ddot, dt, n, kappa="spherical", hilbert_sign=+1
     kappa = hilbert_sign * kappa
     D = omega**2 - 2.0 * n * kappa * omega + 3.0 * n**2
     Z = (omega**2 - n**2) / D
+
+    # ---- optional Wiener weighting ---------------------------------------------------
+    P_ee = np.zeros_like(freqs)
+    if noise_kbr is not None:
+        P_ee = P_ee + noise_kbr(freqs) ** 2
+    if noise_acc is not None:
+        P_ee = P_ee + noise_acc(freqs) ** 2
+    if np.any(P_ee > 0):
+        S_ss = None
+        if signal_psd is not None:  # model PSD of rho_ddot itself
+            S_ss = signal_psd(freqs)
+        elif signal_psd_lgd is not None:  # model PSD of LGD -> rho_ddot through the closure
+            with np.errstate(divide="ignore", invalid="ignore"):
+                S_ss = signal_psd_lgd(freqs) / np.maximum(np.abs(Z) ** 2, 1e-12)
+
+        elif N >= min_samples:  # data-driven (spectral subtraction)
+            S_xx = 2.0 * dt / N * np.abs(Rdd) ** 2
+            S_xx[0] /= 2.0
+            if N % 2 == 0:
+                S_xx[-1] /= 2.0
+            nb = min(smooth_bins, S_xx.size)  # never wider than the spectrum
+            if nb > 1:
+                S_xx = uniform_filter1d(S_xx, size=nb, mode="nearest")
+            S_ss = np.maximum(S_xx - P_ee, 0.0)
+
+        if S_ss is None:  # arc too short and no model: no weighting
+            W = np.ones_like(freqs)
+        else:
+            with np.errstate(invalid="ignore", divide="ignore"):
+                W = np.where(S_ss + P_ee > 0, S_ss / (S_ss + P_ee), 0.0)
+            W = np.maximum(W, gain_floor)
+            W[0] = 0.0  # no DC
+        Z = Z * W
+
     return Z * Rdd, freqs, Z
 
 def asd(x, fs, nperseg):

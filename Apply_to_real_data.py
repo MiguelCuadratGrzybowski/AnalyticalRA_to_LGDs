@@ -45,10 +45,11 @@ lon_edges = np.arange(-180, 180 + GRID_RES, GRID_RES)
 lat_edges = np.arange(-90, 90 + GRID_RES, GRID_RES)
 lon_c = 0.5 * (lon_edges[:-1] + lon_edges[1:])
 lat_c = 0.5 * (lat_edges[:-1] + lat_edges[1:])
-
+#
 OUTDIR_MAPS = "../RESULTS/AnalyticalRA_to_LGDs/geofitData/maps"
 OUTDIR_SPEC = "../RESULTS/AnalyticalRA_to_LGDs/geofitData/spectra"
 OUTDIR_NC = "../RESULTS/AnalyticalRA_to_LGDs/geofitData/netcdf"
+
 for d in (OUTDIR_MAPS, OUTDIR_SPEC, OUTDIR_NC):
     os.makedirs(d, exist_ok=True)
 
@@ -61,9 +62,9 @@ FIELD_META = {
     "res_rhoddot":      (-15, 15, r"$\delta \ddot{\rho}$"),
     "res_LGD_tf":       (-15, 15, r"$(\delta g^{\rm LoS}_{\rm AB})_{\rm TF-fit}$ (res. LGD estimate)"),
     "res_LGD_approx":   (-15, 15, r"$(\delta g^{\rm LoS}_{\rm AB})_{\rm TF-CW}$ (res. LGD estimate)"),
-    "eps_TF":           (-5, 5,   r"$\epsilon_{\rm TF-GF_{\rm ext}}$ (transfer function error)"),
-    "eps_TF_freq": (-5, 5, r"$\epsilon_{\rm TF-GF}$ (transfer function error)"),
-    "eps_approx":       (-5, 5,   r"$\epsilon_{\rm TF-CW}$"),
+    "eps_TF":           (-1, 1,   r"$\epsilon_{\rm TF-GF_{\rm ext}}$ (transfer function error)"),
+    "eps_TF_freq":      (-1, 1,   r"$\epsilon_{\rm TF-GF}$ (transfer function error)"),
+    "eps_approx":       (-1, 1,   r"$\epsilon_{\rm TF-CW}$"),
     "res_gc":           (-5, 5,   r"$\delta g_c$ (res. centrifugal acceleration)"),
 }
 
@@ -306,6 +307,9 @@ def split_into_arcs(df, dt, max_gap_sec=MAX_GAP_SEC, min_arc_sec=MIN_ARC_SEC):
     return arcs
 
 
+
+
+
 # =============================================================================
 # Loop over monthly files: rr_YYYY_MM_DD.parquet  +  lgd_YYYY_MM.parquet
 # =============================================================================
@@ -420,6 +424,7 @@ for rr_path in sorted(glob.glob(os.path.join(main_dir, "rr_????_??_??.parquet"))
     n_trim = int(round(EDGE_TRIM_SEC / dt))
     longest = max(range(len(arcs)), key=lambda k: len(arcs[k][0]))
 
+
     for k, (g, ok) in enumerate(arcs):
         rho_ddot = g["rho_ddot"].to_numpy()
         lgd = g[LGD_COL].to_numpy()
@@ -430,6 +435,7 @@ for rr_path in sorted(glob.glob(os.path.join(main_dir, "rr_????_??_??.parquet"))
             rho_ddot, dt, n_mean, kappa=KAPPA, hilbert_sign=HILBERT_SIGN,
             h=h_mean, rho=rho_mean,
         )
+
         # -n^2 * rho  ==  + (n^2 / w^2) * rho_ddot   since rho(w) = -rho_ddot(w) / w^2
         Rddot = np.fft.rfft(rho_ddot, n=N)
         assert len(freqs) == len(Rddot), "freqs must be np.fft.rfftfreq(N, dt)"

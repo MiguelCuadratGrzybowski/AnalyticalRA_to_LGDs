@@ -6,7 +6,8 @@
   <component name="ChangeListManager">
     <list default="true" id="cdb73121-d78a-4dad-9b76-ade65e0004d7" name="Changes" comment="added with real data and validation of method!">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/AnalyseResults.py" beforeDir="false" afterPath="$PROJECT_DIR$/AnalyseResults.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Apply_to_real_data.py" beforeDir="false" afterPath="$PROJECT_DIR$/Apply_to_real_data.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/utilities/Utility_analytical_equations.py" beforeDir="false" afterPath="$PROJECT_DIR$/utilities/Utility_analytical_equations.py" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -57,6 +58,7 @@
     "Python.ApplyTF_RA_LGD.executor": "Run",
     "Python.Apply_to_real_data.executor": "Run",
     "Python.PlotAdmittance.executor": "Run",
+    "Python.Utility_analytical_equations.executor": "Run",
     "Python.lgd_synthesis.executor": "Run",
     "Python.make_circular_orbit.executor": "Run",
     "Python.plot.executor": "Run",
@@ -84,7 +86,7 @@
       <recent name="C:\Users\michalcuadratg\PycharmProjects\AnalyticalRA_to_LGDs\utilities" />
     </key>
   </component>
-  <component name="RunManager" selected="Python.AnalyseResults">
+  <component name="RunManager" selected="Python.Apply_to_real_data">
     <configuration name="AnalyseResults" type="PythonConfigurationType" factoryName="Python" temporary="true" nameIsGenerated="true">
       <module name="AnalyticalRA_to_LGDs" />
       <option name="ENV_FILES" value="" />
@@ -154,6 +156,29 @@
       <option name="INPUT_FILE" value="" />
       <method v="2" />
     </configuration>
+    <configuration name="Utility_analytical_equations" type="PythonConfigurationType" factoryName="Python" temporary="true" nameIsGenerated="true">
+      <module name="AnalyticalRA_to_LGDs" />
+      <option name="ENV_FILES" value="" />
+      <option name="INTERPRETER_OPTIONS" value="" />
+      <option name="PARENT_ENVS" value="true" />
+      <envs>
+        <env name="PYTHONUNBUFFERED" value="1" />
+      </envs>
+      <option name="SDK_HOME" value="" />
+      <option name="WORKING_DIRECTORY" value="$PROJECT_DIR$/utilities" />
+      <option name="IS_MODULE_SDK" value="true" />
+      <option name="ADD_CONTENT_ROOTS" value="true" />
+      <option name="ADD_SOURCE_ROOTS" value="true" />
+      <EXTENSION ID="PythonCoverageRunConfigurationExtension" runner="coverage.py" />
+      <option name="SCRIPT_NAME" value="$PROJECT_DIR$/utilities/Utility_analytical_equations.py" />
+      <option name="PARAMETERS" value="" />
+      <option name="SHOW_COMMAND_LINE" value="false" />
+      <option name="EMULATE_TERMINAL" value="false" />
+      <option name="MODULE_MODE" value="false" />
+      <option name="REDIRECT_INPUT" value="false" />
+      <option name="INPUT_FILE" value="" />
+      <method v="2" />
+    </configuration>
     <configuration name="lgd_synthesis" type="PythonConfigurationType" factoryName="Python" temporary="true" nameIsGenerated="true">
       <module name="AnalyticalRA_to_LGDs" />
       <option name="ENV_FILES" value="" />
@@ -177,36 +202,13 @@
       <option name="INPUT_FILE" value="" />
       <method v="2" />
     </configuration>
-    <configuration name="plot" type="PythonConfigurationType" factoryName="Python" temporary="true" nameIsGenerated="true">
-      <module name="AnalyticalRA_to_LGDs" />
-      <option name="ENV_FILES" value="" />
-      <option name="INTERPRETER_OPTIONS" value="" />
-      <option name="PARENT_ENVS" value="true" />
-      <envs>
-        <env name="PYTHONUNBUFFERED" value="1" />
-      </envs>
-      <option name="SDK_HOME" value="" />
-      <option name="WORKING_DIRECTORY" value="$PROJECT_DIR$/LGDsynthesis" />
-      <option name="IS_MODULE_SDK" value="true" />
-      <option name="ADD_CONTENT_ROOTS" value="true" />
-      <option name="ADD_SOURCE_ROOTS" value="true" />
-      <EXTENSION ID="PythonCoverageRunConfigurationExtension" runner="coverage.py" />
-      <option name="SCRIPT_NAME" value="$PROJECT_DIR$/LGDsynthesis/plot.py" />
-      <option name="PARAMETERS" value="" />
-      <option name="SHOW_COMMAND_LINE" value="false" />
-      <option name="EMULATE_TERMINAL" value="false" />
-      <option name="MODULE_MODE" value="false" />
-      <option name="REDIRECT_INPUT" value="false" />
-      <option name="INPUT_FILE" value="" />
-      <method v="2" />
-    </configuration>
     <recent_temporary>
       <list>
+        <item itemvalue="Python.Apply_to_real_data" />
+        <item itemvalue="Python.Utility_analytical_equations" />
         <item itemvalue="Python.AnalyseResults" />
         <item itemvalue="Python.ApplyTF_RA_LGD" />
-        <item itemvalue="Python.Apply_to_real_data" />
         <item itemvalue="Python.lgd_synthesis" />
-        <item itemvalue="Python.plot" />
       </list>
     </recent_temporary>
   </component>
@@ -232,7 +234,7 @@
       <workItem from="1795121638029" duration="4470000" />
       <workItem from="1795131892920" duration="10319000" />
       <workItem from="1795517463220" duration="21043000" />
-      <workItem from="1795797370109" duration="10009000" />
+      <workItem from="1795797370109" duration="18405000" />
     </task>
     <task id="LOCAL-00001" summary="First commit">
       <option name="closed" value="true" />
@@ -322,7 +324,15 @@
       <option name="project" value="LOCAL" />
       <updated>1795865285347</updated>
     </task>
-    <option name="localTasksCounter" value="12" />
+    <task id="LOCAL-00012" summary="added with real data and validation of method!">
+      <option name="closed" value="true" />
+      <created>1795877867727</created>
+      <option name="number" value="00012" />
+      <option name="presentableId" value="LOCAL-00012" />
+      <option name="project" value="LOCAL" />
+      <updated>1795877867727</updated>
+    </task>
+    <option name="localTasksCounter" value="13" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -346,8 +356,9 @@
     <SUITE FILE_PATH="coverage/AnalyticalRA_to_LGDs$lgd_synthesis.coverage" NAME="lgd_synthesis Coverage Results" MODIFIED="1795548308649" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/LGDsynthesis" />
     <SUITE FILE_PATH="coverage/AnalyticalRA_to_LGDs$make_circular_orbit.coverage" NAME="make_circular_orbit Coverage Results" MODIFIED="1795521839116" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/orbit_related" />
     <SUITE FILE_PATH="coverage/AnalyticalRA_to_LGDs$AnalyticalPowerLaw.coverage" NAME="AnalyticalPowerLaw Coverage Results" MODIFIED="1795079704332" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$" />
-    <SUITE FILE_PATH="coverage/AnalyticalRA_to_LGDs$AnalyseResults.coverage" NAME="AnalyseResults Coverage Results" MODIFIED="1795877341089" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$" />
-    <SUITE FILE_PATH="coverage/AnalyticalRA_to_LGDs$Apply_to_real_data.coverage" NAME="Apply_to_real_data Coverage Results" MODIFIED="1795803641795" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$" />
+    <SUITE FILE_PATH="coverage/AnalyticalRA_to_LGDs$AnalyseResults.coverage" NAME="AnalyseResults Coverage Results" MODIFIED="1795877382454" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$" />
+    <SUITE FILE_PATH="coverage/AnalyticalRA_to_LGDs$Utility_analytical_equations.coverage" NAME="Utility_analytical_equations Coverage Results" MODIFIED="1796047926712" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/utilities" />
+    <SUITE FILE_PATH="coverage/AnalyticalRA_to_LGDs$Apply_to_real_data.coverage" NAME="Apply_to_real_data Coverage Results" MODIFIED="1796049093232" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$" />
     <SUITE FILE_PATH="coverage/AnalyticalRA_to_LGDs$plot.coverage" NAME="plot Coverage Results" MODIFIED="1795521945422" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/LGDsynthesis" />
     <SUITE FILE_PATH="coverage/AnalyticalRA_to_LGDs$ApplyTF_RA_LGD.coverage" NAME="ApplyTF_RA_LGD Coverage Results" MODIFIED="1795864852700" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$" />
     <SUITE FILE_PATH="coverage/AnalyticalRA_to_LGDs$Doctests_in_lgd_synthesis.coverage" NAME="Doctests in lgd_synthesis Coverage Results" MODIFIED="1795518172642" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/LGDsynthesis" />
