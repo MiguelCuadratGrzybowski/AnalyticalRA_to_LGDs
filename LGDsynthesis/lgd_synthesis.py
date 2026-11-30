@@ -898,7 +898,7 @@ if __name__ == "__main__":
             orbit_d=DATA / f"orbit_{year}_{month}.parquet",
             output=RESULTS_DIR / f"lgd_{year}_{month}.parquet",  # .parquet or .csv
             lmin=2,
-            lmax=60,
+            lmax=96,
             reference=REF_path,
             units="stokes",  # "stokes", "ewh", "ewh_cm", "ewh_mm", "smd"
             love=None,  # required if units != "stokes"

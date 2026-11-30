@@ -101,7 +101,7 @@ if __name__ == "__main__":
     # RUN SETTINGS
     # ----------------------------------------------------------------------
     SETTINGS = dict(
-        lgd_file=Path("../../RESULTS/AnalyticalRA_to_LGDs/synthesis/lgd_2005_12_circular.parquet"),   # INPUT: LGD file
+        lgd_file=Path("../../RESULTS/AnalyticalRA_to_LGDs/synthesis/lgd_2022_05.parquet"),   # INPUT: LGD file
         dlat=2.0,            # grid cell size in latitude [deg]
         dlon=2.0,            # grid cell size in longitude [deg]
         min_count=3,         # cells with fewer points are left empty
