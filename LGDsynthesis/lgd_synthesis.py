@@ -868,7 +868,7 @@ if __name__ == "__main__":
     # SETTINGS = dict(
     #     coef=DATA_SHC / MODEL_NAME,
     #     orbit_c=DATA / f"orbit_circular.parquet",
-    #     orbit_d=DATA / f"orbit_circular.parquet",
+    #     orbit_d=DATA / f"orbit_cifrcular.parquet",
     #     output=RESULTS_DIR / f"lgd_{YEAR}_{MONTH}_circular.parquet",  # .parquet or .csv
     #     lmin=2,
     #     lmax=60,
